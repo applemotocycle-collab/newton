@@ -45,7 +45,7 @@ button:focus-visible,canvas:focus-visible,input:focus-visible{outline:3px solid 
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .foot{margin-top:20px;color:var(--mute);font-size:13px}
 .tst2{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:99;background:#1A2150;color:#fff;font-weight:700;padding:8px 16px;border-radius:99px}
-.foot label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}.foot .fr{float:right;display:inline-flex;gap:14px;align-items:center}#sig{opacity:.6;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}#tchOn{color:#C2410C;font-weight:700}
+.foot label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}.foot .fr{float:right;display:inline-flex;gap:14px;align-items:center}#sig{opacity:.6;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 .lnk{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 .who{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700;color:#1A2150}.fm{display:grid;gap:10px;margin:8px 0}.fm label{display:grid;gap:4px;font-weight:700;color:#1A2150}.fm input{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid rgba(120,140,255,.5);background:#fff;color:#1A2150}
 .lic{font-size:11.5px;line-height:1.5;max-height:180px;overflow:auto;white-space:pre-wrap;background:#F1F5FF;border-radius:10px;padding:8px 10px;color:#3B4470}
@@ -301,7 +301,7 @@ body{background:radial-gradient(1200px 700px at 85% -10%,#E9DEFF 0,transparent 6
  <p class="lead">西元 2387 年，Ring-9 太空站舉辦零重力機甲賽。這裡是真空，沒有摩擦。<br>遊戲中 1 格 = 1 公尺，1 回合 = 1 秒。</p>
  <div class="topline"><span class="who" id="whoBox"></span><button class="btn sm" id="bReport">駕駛員學習報告</button><button class="btn sm" id="bMusic">音樂：開</button><button class="btn sm" id="bSfx">音效：開</button><button class="btn sm" id="bGfx">畫質：高</button><span class="tot" id="totStars"></span></div>
  <div id="lvList"></div>
- <div class="foot"><span id="tchOn" hidden>教師模式開啟中（已解鎖全部關卡）</span><span class="fr"><button class="lnk" id="bAbout">關於</button><span id="sig" title="">其哲老師設計</span></span></div>
+ <div class="foot"><span class="fr"><button class="lnk" id="bAbout">關於</button><span id="sig" title="">其哲老師設計</span></span></div>
 </section>
 <section id="game" hidden>
  <div class="bar">
@@ -4950,7 +4950,7 @@ const Snd=new SoundEngine(SFX_CFG);
 // ===== UI：狀態、選單、控制 =====
 const $=s=>s==='#mnarr'?(document.querySelector('#mpanel #mnarr')||document.querySelector('#mnarr')):document.querySelector(s);
 const SAVE='nwt_orbit_v2';
-let P={gfx:'high',stars:{},unlockAll:false,music:true,sfx:true,diag:{n:0,ok:0,tags:{}},cc:{},ach:{},cb:null};
+let P={gfx:'high',stars:{},music:true,sfx:true,diag:{n:0,ok:0,tags:{}},cc:{},ach:{},cb:null};
 try{const r=localStorage.getItem(SAVE);if(r){const o=JSON.parse(r);P=Object.assign(P,o);}}catch(e){}
 let CURFIRST=true;
 function rec(concept,ok,tag){if(!ok)P.cb=0;else if(P.cb!=null){P.cb++;if(P.cb>=3){P.cb=null;setTimeout(()=>unlock('comeback'),400);}}if(!CURFIRST){save();return;}if(tag==='隨便猜')tag=null;P.cc=P.cc||{};const c=P.cc[concept]||(P.cc[concept]={n:0,ok:0});c.n++;if(ok)c.ok++;P.diag.n++;if(ok)P.diag.ok++;else if(tag)P.diag.tags[tag]=(P.diag.tags[tag]||0)+1;save();}
@@ -5025,17 +5025,17 @@ function renderMenu(){
   const sec=document.createElement('div');sec.className='sec';sec.innerHTML=`<h2><span class="pill l${law}">${lawName(law)}</span>${title}<small>${sub}</small></h2>`;
   const grid=document.createElement('div');grid.className='lv';
   LEVELS.filter(L=>L.law===law).forEach(L=>{
-   const i=LEVELS.indexOf(L),open=i===0||P.unlockAll||(P.stars[LEVELS[i-1].id]>0);total+=P.stars[L.id]||0;
+   const i=LEVELS.indexOf(L),open=i===0||(P.stars[LEVELS[i-1].id]>0);total+=P.stars[L.id]||0;
    const b=document.createElement('button');b.className='card l'+L.law+(L.boss?' boss':'');b.disabled=!open;
    b.innerHTML=`<span class="n">${L.boss?'★':i+1}</span><span><span class="t">${L.name}</span><br><span class="d">${L.learn}</span></span><span class="s">${open?stars(P.stars[L.id]||0):'未解鎖'}</span>`;
    b.onclick=()=>{Snd.unlock();Snd.select();enterLevel(i);};grid.appendChild(b);});
   sec.appendChild(grid);box.appendChild(sec);});
  $('#totStars').textContent=`${rankOf(total)}　★ ${total} / ${LEVELS.length*3}　成就 ${Object.keys(P.ach||{}).length} / ${ACH.length}`;
- $('#tchOn').hidden=!P.unlockAll;$('#whoBox').innerHTML=P.who?`駕駛員：${P.who.seat} 號 ${esc(P.who.name||'')}<button class="lnk" id="bWho">更換</button>`:'';if($('#bWho'))$('#bWho').onclick=()=>{Snd.click();askWho(true);};$('#bMusic').textContent='音樂：'+(P.music?'開':'關');$('#bSfx').textContent='音效：'+(P.sfx?'開':'關');
+ $('#whoBox').innerHTML=P.who?`駕駛員：${P.who.seat} 號 ${esc(P.who.name||'')}<button class="lnk" id="bWho">更換</button>`:'';if($('#bWho'))$('#bWho').onclick=()=>{Snd.click();askWho(true);};$('#bMusic').textContent='音樂：'+(P.music?'開':'關');$('#bSfx').textContent='音效：'+(P.sfx?'開':'關');
  $('#bGMusic').textContent=$('#mMusic').textContent='音樂：'+(P.music?'開':'關');$('#bGfx').textContent='畫質：'+({high:'高',low:'省電','2d':'平面'}[P.gfx]||'高');
 }
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function wipe(){P={gfx:P.gfx,stars:{},unlockAll:P.unlockAll,music:P.music,sfx:P.sfx,diag:{n:0,ok:0,tags:{}},cc:{},ach:{},cb:null,seen:{},who:null};save();}
+function wipe(){P={gfx:P.gfx,stars:{},music:P.music,sfx:P.sfx,diag:{n:0,ok:0,tags:{}},cc:{},ach:{},cb:null,seen:{},who:null};save();}
 // 駕駛員登記：共用平板時，每位學生輸入座號，換人會清除紀錄
 function askWho(change,then){
  const w=P.who||{seat:'',name:''};
@@ -5045,13 +5045,6 @@ function askWho(change,then){
  modal(body,change?[{t:'換人並清除紀錄',cls:'primary',fn:ok},{t:'取消'}]:[{t:'開始',cls:'primary',fn:ok}]);
  setTimeout(()=>{const e=$('#wSeat');e&&e.focus();},50);}
 function toast2(t){const e=document.createElement('div');e.className='tst2';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),1600);}
-// 教師工具：長按「其哲老師設計」3 秒
-(()=>{const g=$('#sig');let tm=null;const st=e=>{e.preventDefault();clearTimeout(tm);tm=setTimeout(teacherPanel,3000);},en=()=>clearTimeout(tm);
- g.addEventListener('pointerdown',st);['pointerup','pointerleave','pointercancel'].forEach(k=>g.addEventListener(k,en));g.addEventListener('contextmenu',e=>e.preventDefault());})();
-function teacherPanel(){Snd.unlock();Snd.select();
- modal(`<h2>教師工具</h2><div class="fm"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="chkAll" ${P.unlockAll?'checked':''} style="width:20px;height:20px"> 解鎖全部關卡（上課示範用）</label></div><p><button class="btn sm ghost" id="tWipe">清除這台裝置的全部紀錄</button></p><p class="info">駕駛員：${P.who?esc(P.who.seat)+' 號 '+esc(P.who.name||''):'尚未登記'}</p>`,[{t:'完成',cls:'primary',fn:renderMenu}]);
- $('#chkAll').onchange=e=>{P.unlockAll=e.target.checked;save();};
- const b=$('#tWipe');b.onclick=()=>{if(b.dataset.c){wipe();b.textContent='已清除';b.disabled=true;}else{b.dataset.c=1;b.textContent='再按一次確認清除';}};}
 $('#bAbout').onclick=()=>{Snd.click();modal(`<h2>關於《牛頓軌道：慣性戰爭》</h2><p>國中自然科「牛頓三大運動定律」教學遊戲。<br>版本 1.0（2026 年 11 月）　其哲老師設計</p><p class="info">美術插圖：以 AI 繪圖工具依老師撰寫的提示詞生成，再整理使用。<br>音效：OpenGameArt.org 上的免費授權音效（CC0 公眾領域），作者 Kenney（kenney.nl）、artisticdude、starninjas。<br>背景音樂：程式即時合成。<br>學習紀錄只存在這台裝置的瀏覽器裡，不會上傳。</p><p><b>使用的開放原始碼</b><br>three.js r187（3D 繪圖）</p><div class="lic">The MIT License
 
 Copyright © 2010-2026 three.js authors
@@ -5417,7 +5410,7 @@ function drawPlanVT(cv,p,act,o={}){if(!cv)return;const d=Math.min(devicePixelRat
   const [lt,lv]=act[act.length-1];x.fillStyle='#E8930C';x.textAlign='left';x.fillText('你的飛行',Math.min(X(lt)+6,R-56),Math.max(T+24,Y(Math.min(lv,vm))+16));}}
 function planAct(){if(!G||!G.vt)return [];const cur=G.busy&&G.before?G.before.turn+Math.min(G.fi,G.sim.frames.length)/SUB:G.S.turn;return G.vt.filter(q=>q.t<=cur+1e-6).map(q=>[q.t,Math.hypot(q.vx,q.vy)]).concat(G.busy?[[cur,curSpd()]]:[]);}
 // 看圖答題：先求 a，再求距離；答錯給提示後重答
-function planQuiz(done){if(window.__autoPlan){done();return;}const p=PLAN;let first=true,step=0;
+function planQuiz(done){const p=PLAN;let first=true,step=0;
  const qs=[{q:`從靜止等加速，${p.t} 秒飛 ${fmt(p.d)} m。第 ${p.t} 秒的速度 v 是多少？（提示：三角形面積 = v × t ÷ 2）`,hide:1,opts:[{l:fmt(p.v)+' m/s',ok:1},{l:fmt(p.d/p.t)+' m/s',why:`${fmt(p.d)} ÷ ${p.t} 是平均速度。從 0 等加速，最後速度是平均速度的 2 倍。`,tag:'只用末速算面積'},{l:fmt(p.d)+' m/s',why:'這是距離，不是速度。',tag:'v–t 圖判讀錯誤'},{l:fmt(p.d*p.t)+' m/s',why:'距離乘時間沒有意義。用三角形面積：d = v × t ÷ 2。',tag:'用斜率代替面積'}].filter((o,k,a)=>a.findIndex(z=>z.l===o.l)===k),c:'v–t 圖面積',ok:`對！${fmt(p.d)} = v × ${p.t} ÷ 2，所以 v = ${fmt(p.v)} m/s。`},
   {q:'把計畫畫成 v–t 圖。加速度 a 是多少？',opts:[{l:fmt(p.a)+' m/s²',ok:1},{l:fmt(p.v)+' m/s²',why:`${fmt(p.v)} 是第 ${p.t} 秒的速度，不是加速度。加速度是「每秒增加多少速度」。`,tag:'用速度代替加速度'},{l:fmt(p.v*p.t)+' m/s²',why:'速度乘時間不是加速度。看斜率：速度變化 ÷ 時間。',tag:'把 a=F÷m 算成 F×m'},{l:fmt(p.d)+' m/s²',why:'這是圖下面的面積，代表距離，不是加速度。',tag:'用斜率代替面積'}].filter((o,k,a)=>a.findIndex(z=>z.l===o.l)===k),c:'v–t 圖判讀',ok:`對！斜率 = ${fmt(p.v)} ÷ ${p.t} = ${fmt(p.a)} m/s²。接著挑 F 和 m，推力最多 6 N。`}];
  const show2=()=>{const q=qs[step],op=shuf(q.opts);
